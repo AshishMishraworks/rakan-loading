@@ -9,7 +9,9 @@ import wire_data as wd
 ss = st.session_state
 st.markdown("<h2 style='color:#185FA5;margin-bottom:0'>GI Loading Entry</h2>", unsafe_allow_html=True)
 
-auth.require_login()
+# Sign-in is off. To turn it back on, add  wire_require_login = true  to Secrets.
+if st.secrets.get("wire_require_login", False):
+    auth.require_login()
 
 ss.setdefault("w_pending", [])   # items waiting for "Save All"
 ss.setdefault("w_v", 0)          # bump -> entry form resets (party name kept)
