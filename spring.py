@@ -6,9 +6,9 @@ import spring_data as sd
 
 ss = st.session_state
 ENTRY, TODAY = "✏️ Entry Form", "📋 Today's Entries"
-PHOTO_KINDS = [("bilti", "📄 Bilti Photo", "Bilti"),
-               ("manual", "🏗 Manual Loading Photo", "Manual"),
-               ("vehicle", "🚛 Vehicle No. Photo", "Vehicle")]
+PHOTO_KINDS = [("bilti", "📄 Bilti Photo *", "Bilti"),
+               ("manual", "🏗 Manual Loading Photo *", "Manual"),
+               ("vehicle", "🚛 Vehicle No. Photo *", "Vehicle")]
 
 st.markdown("""
 <div style="background:#1e3a5f;border-bottom:4px solid #f59e0b;padding:14px 20px;border-radius:8px;margin-bottom:12px">
@@ -105,6 +105,9 @@ def edit_dialog(e):
             st.error("Please select a Size."); return
         if boriya <= 0:
             st.error("Total Boriya must be at least 1."); return
+        missing = [lbl.replace(" *", "") for k, lbl, _ in PHOTO_KINDS if not (new_files[k] or e[k + "Url"])]
+        if missing:
+            st.error("Please upload: " + ", ".join(missing) + "."); return
         try:
             with st.spinner("Saving…"):
                 urls = []
@@ -150,7 +153,7 @@ if view == ENTRY:
             total_box(total)
 
     with st.container(border=True):
-        st.markdown("**PHOTO DOCUMENTATION** (optional — on a phone, tap *Upload* to use the camera)")
+        st.markdown("**PHOTO DOCUMENTATION** (all 3 required — on a phone, tap *Upload* to use the camera)")
         files = {}
         for col, (k, label, _) in zip(st.columns(3), PHOTO_KINDS):
             with col:
@@ -200,12 +203,15 @@ if view == ENTRY:
             entry = capture()
             ok = entry is not None
         entries = ss.sp_queue + ([entry] if entry else [])
+        missing = [lbl.replace(" *", "") for k, lbl, _ in PHOTO_KINDS if not files[k]]
+        if ok and missing:
+            st.error("Please upload: " + ", ".join(missing) + ".")
+            ok = False
         if ok:
             try:
                 with st.spinner("Saving…"):
                     ts = entries[0]["timestamp"]
-                    urls = [photos.upload(photos.compress(files[k]), ts, label) if files[k] else ""
-                            for k, _, label in PHOTO_KINDS]
+                    urls = [photos.upload(photos.compress(files[k]), ts, label) for k, _, label in PHOTO_KINDS]
                     sd.save_entries(entries, urls)
                 ss.sp_queue = []
                 ss.sp_all += 1
