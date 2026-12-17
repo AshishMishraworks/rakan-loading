@@ -1,0 +1,35 @@
+// ═══════════════════════════════════════════════════════════════
+//  PhotoRelay.gs — saves photos from the Streamlit app into YOUR Google Drive
+//  (same folder the old Shutter Spring app used).
+//
+//  1. script.google.com → New project → paste this file
+//  2. Change TOKEN below to a long random text (copy the same text into Streamlit secrets)
+//  3. Deploy → New deployment → Web app
+//       Execute as: Me      Who has access: Anyone
+//  4. Copy the Web app URL into Streamlit secrets as photo_relay_url
+// ═══════════════════════════════════════════════════════════════
+
+var FOLDER_NAME = "Shutter Spring Weight Entry_Images";
+var TOKEN       = "CHANGE-ME-to-a-long-random-text";
+
+function doPost(e) {
+  try {
+    var body = JSON.parse(e.postData.contents);
+    if (body.token !== TOKEN) return reply({ ok: false, error: "Wrong token" });
+
+    var blob = Utilities.newBlob(Utilities.base64Decode(body.data), "image/jpeg",
+                                 body.name || "photo.jpg");
+    var folders = DriveApp.getFoldersByName(FOLDER_NAME);
+    var folder  = folders.hasNext() ? folders.next() : DriveApp.createFolder(FOLDER_NAME);
+    var file    = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return reply({ ok: true, url: file.getUrl() });
+  } catch (err) {
+    return reply({ ok: false, error: err.message });
+  }
+}
+
+function reply(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+                       .setMimeType(ContentService.MimeType.JSON);
+}

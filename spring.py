@@ -1,8 +1,8 @@
 """Shutter Spring Weight Entry — Streamlit version of index2.html."""
 import streamlit as st
 
-from lib import auth, photos, sheets
-from lib import spring_data as sd
+import auth, photos, sheets
+import spring_data as sd
 
 ss = st.session_state
 ENTRY, TODAY = "✏️ Entry Form", "📋 Today's Entries"

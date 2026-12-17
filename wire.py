@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from lib import auth, sheets
-from lib import wire_data as wd
+import auth, sheets
+import wire_data as wd
 
 ss = st.session_state
 st.markdown("<h2 style='color:#185FA5;margin-bottom:0'>GI Loading Entry</h2>", unsafe_allow_html=True)
