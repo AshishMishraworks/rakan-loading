@@ -1,4 +1,5 @@
 """Google Sheets access shared by both apps (service account from st.secrets)."""
+import json
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -9,9 +10,17 @@ TZ = ZoneInfo("Asia/Kolkata")
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
+def service_account_info():
+    """The Google key: either the whole JSON file pasted into secrets as gcp_json,
+    or a [gcp_service_account] section."""
+    if "gcp_json" in st.secrets:
+        return json.loads(st.secrets["gcp_json"])
+    return dict(st.secrets["gcp_service_account"])
+
+
 @st.cache_resource
 def client():
-    return gspread.service_account_from_dict(dict(st.secrets["gcp_service_account"]))
+    return gspread.service_account_from_dict(service_account_info())
 
 
 @st.cache_resource

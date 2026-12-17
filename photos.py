@@ -60,8 +60,9 @@ def _drive_upload(data, name, folder):
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2.service_account import Credentials
 
+    from sheets import service_account_info
     creds = Credentials.from_service_account_info(
-        dict(st.secrets["gcp_service_account"]),
+        service_account_info(),
         scopes=["https://www.googleapis.com/auth/drive"])
     s = AuthorizedSession(creds)
     boundary = "b" + uuid.uuid4().hex
